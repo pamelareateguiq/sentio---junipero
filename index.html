@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTIO · JUNIPERO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#1e1b4b;--ok:#059669;--bad:#e11d48;--mut:#6b6591}
+body[data-p=TODOS]{--acc:#f97316;--acc2:#facc15;--soft:#ffedd5;--bg:#fff7ed}
+body[data-p=SENTIO]{--acc:#7c3aed;--acc2:#22d3ee;--soft:#ede9fe;--bg:#f5f3ff}
+body[data-p=JUNIPERO]{--acc:#059669;--acc2:#f472b6;--soft:#d1fae5;--bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);font-size:15px;font-weight:500;
+  background:var(--bg);background-image:radial-gradient(var(--acc2) 1.5px,transparent 1.5px);background-size:28px 28px;transition:background .3s}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--acc);border-bottom:4px solid var(--ink)}
+h1{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:26px;margin:0;color:#fff;text-shadow:3px 3px 0 var(--ink);letter-spacing:.5px}
+h2{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:21px;margin:20px 0 10px;color:var(--ink)}
+h2::after{content:'';display:block;width:60px;height:6px;border-radius:4px;background:var(--acc2);margin-top:4px;border:2px solid var(--ink)}
+.projects{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px 4px}
+.projects button{font-family:'Bagel Fat One',cursive;font-size:17px;padding:8px 18px;border-radius:999px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:.12s}
+.projects button:hover{transform:translate(-1px,-1px)}
+.projects button.on{box-shadow:0 0 0 var(--ink);transform:translate(3px,3px);color:#fff}
+.projects button[data-v=TODOS].on{background:#f97316}
+.projects button[data-v=SENTIO].on{background:#7c3aed}
+.projects button[data-v=JUNIPERO].on{background:#059669}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px}
+nav button,.btn{font-family:inherit;font-weight:600;background:#fff;color:var(--ink);border:2.5px solid var(--ink);padding:7px 13px;border-radius:12px;cursor:pointer;font-size:14px;box-shadow:2px 2px 0 var(--ink);transition:.1s}
+nav button:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+nav button.on{background:var(--acc2);}
+.btn.p{background:var(--acc);color:#fff}
+.btn.d{color:var(--bad);padding:4px 9px}
+header .btn{box-shadow:2px 2px 0 var(--ink)}
+main{padding:4px 18px 50px}
+.grid{display:grid;gap:14px}
+.k{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.c2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:15px;box-shadow:5px 5px 0 var(--ink)}
+.kpi small{color:var(--mut);display:block;font-weight:500}
+.kpi b{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:26px;color:var(--acc)}
+.kpi:nth-child(even){background:var(--soft)}
+.bar{height:14px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--acc),var(--acc) 8px,var(--acc2) 8px,var(--acc2) 16px);border-right:2.5px solid var(--ink)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:5px;border-bottom:2px dashed #d8d4f0;text-align:left;white-space:nowrap}
+th{color:var(--acc);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.wrap{overflow-x:auto}
+input,select{font-family:inherit;font-weight:500;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:5px 7px;width:100%;min-width:72px;font-size:14px}
+input:focus,select:focus{outline:3px solid var(--acc2)}
+td.ro{color:var(--acc);padding:4px 8px;font-weight:700}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:2px;font-weight:600}
+canvas{max-height:280px}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:700;color:#fff}
+.tag.SENTIO{background:#7c3aed}.tag.JUNIPERO{background:#059669}
+</style>
+</head>
+<body data-p="TODOS">
+<header>
+  <h1>🖨️ SENTIO ✦ JUNIPERO</h1>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn" onclick="exportXLSX()">⬇ Exportar Excel</button>
+    <button class="btn" onclick="exportJSON()">💾 Respaldo</button>
+    <button class="btn" onclick="document.getElementById('imp').click()">📂 Importar</button>
+    <input type="file" id="imp" accept=".json" hidden onchange="importJSON(event)">
+    <button class="btn d" onclick="resetAll()">Restablecer</button>
+  </div>
+</header>
+<div class="projects" id="projects"></div>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const KEY='sentio_junipero_v2';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const S=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const P=n=>(+n||0).toFixed(2)+'%';
+const MARCAS=['SENTIO','JUNIPERO'];
+const PROY_LBL={TODOS:'🌈 Todo',SENTIO:'🟣 SENTIO',JUNIPERO:'🟢 JUNIPERO'};
+
+function defaults(){
+  const f1=uid(),f2=uid(),f3=uid(),f4=uid(),f5=uid(),f6=uid();
+  return {
+    params:{tarifa:0.88,kwh:0.1,vida:4000,costoImpresora:1950,fallas:15,mano:10,horasMes:300,horasDisp:200,
+      metaTODOS:1000,metaSENTIO:500,metaJUNIPERO:500,simUnid:5,
+      multSentio:4,multSentio2:3,multJunipero:3,envioLocal:15,envioNac:30,whatsapp:'964770511'},
+    marcasInfo:{
+      SENTIO:{email:'sentio.pe@gmail.com',instagram:'@sentio.peru',tiktok:'@sentio.pe',linktree:'linktr.ee/sentio.pe'},
+      JUNIPERO:{email:'pamela.reategui.q@gmail.com',instagram:'@junipero.3d',tiktok:'@junipero.pe',linktree:'linktr.ee/junipero.pe'}},
+    inversion:[
+      {id:uid(),concepto:'Bambu Lab A1 Combo',cant:1,precio:1950,estado:'Comprado',proyecto:'Compartido'},
+      {id:uid(),concepto:'Rollos PLA iniciales',cant:0,precio:40,estado:'Pendiente',proyecto:'Compartido'},
+      {id:uid(),concepto:'Caja hermética + sílica',cant:0,precio:40,estado:'Pendiente',proyecto:'Compartido'},
+      {id:uid(),concepto:'Herramientas (alicate, espátula…)',cant:0,precio:60,estado:'Pendiente',proyecto:'Compartido'},
+      {id:uid(),concepto:'Empaques iniciales',cant:0,precio:100,estado:'Pendiente',proyecto:'Compartido'},
+      {id:uid(),concepto:'Envío desde Lima',cant:0,precio:20,estado:'Pendiente',proyecto:'Compartido'}],
+    filamentos:[
+      {id:f1,codigo:'PLABASICO-ESUN-NEGRO',marca:'ESUN',tipo:'PLA Basic',color:'Negro',precio:45,peso:1000},
+      {id:f2,codigo:'PLALITE-BAMBU-BLANCO',marca:'BAMBU',tipo:'PLA Lite',color:'Blanco',precio:45,peso:1000},
+      {id:f3,codigo:'PLABASIC-BAMBU-VERDE',marca:'BAMBU',tipo:'PLA Basic',color:'Verde',precio:89,peso:1000},
+      {id:f4,codigo:'PLA+-ESUN-DORADO',marca:'ESUN',tipo:'PLA+',color:'Dorado',precio:75,peso:1000},
+      {id:f5,codigo:'PLA-SUNLU-AZUL',marca:'SUNLU',tipo:'PLA',color:'Azul',precio:60,peso:1000},
+      {id:f6,codigo:'PETG-ESUN-NEGRO',marca:'ESUN',tipo:'PETG',color:'Negro',precio:60,peso:1000}],
+    productos:[
+      {id:'p1',nombre:'Verificador de Disciplina',marca:'SENTIO',fil:f1,peso:16,minImp:38,minMano:10,mult:3,precio:15,fuente:'MakerWorld',licencia:'CC0'}],
+    ventas:[]
+  };
+}
+const st=JSON.parse(localStorage.getItem(KEY)||'null')||defaults();
+let proj='TODOS';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+
+// ---------- Cálculos ----------
+function costo(p){
+  const q=st.params,f=st.filamentos.find(x=>x.id===p.fil);
+  const cpg=f&&f.peso?f.precio/f.peso:0;
+  const h=p.minImp/60;
+  const fil=p.peso*cpg, ele=h*q.kwh*q.tarifa, des=h*(q.costoImpresora/q.vida), man=p.minMano/60*q.mano;
+  const sub=fil+ele+des+man, total=sub*(1+q.fallas/100);
+  const precio=+p.precio>0?+p.precio:Math.ceil(total*p.mult);
+  const gan=precio-total;
+  return {fil,ele,des,man,sub,total,precio,gan,margen:precio?gan/precio*100:0,ganH:h?gan/h:0,h};
+}
+const prod=id=>st.productos.find(p=>p.id===id);
+const inM=(m,p)=>p==='TODOS'||m===p;
+function inversionDe(p){
+  const tot=r=>r.cant*r.precio;
+  if(p==='TODOS')return st.inversion.reduce((a,i)=>a+tot(i),0);
+  const own=st.inversion.filter(i=>i.proyecto===p).reduce((a,i)=>a+tot(i),0);
+  const sh=st.inversion.filter(i=>i.proyecto==='Compartido').reduce((a,i)=>a+tot(i),0);
+  return own+sh/2;
+}
+function ventaCalc(v){
+  const p=prod(v.prod); const c=p?costo(p):{total:0};
+  return {ing:v.cant*v.precio,gan:v.cant*v.precio-v.cant*c.total,marca:p?p.marca:'-'};
+}
+const ymKey=d=>(d||'').slice(0,7);
+
+// ---------- Tablas ----------
+const CANALES=['WhatsApp','Instagram','TikTok','Presencial','Otro'];
+const optsFil=()=>st.filamentos.map(f=>({v:f.id,l:f.codigo}));
+const optsProd=()=>st.productos.filter(p=>inM(p.marca,proj)).map(p=>({v:p.id,l:p.nombre+' ('+p.marca+')'}));
+const matchRow={
+  inversion:r=>proj==='TODOS'||r.proyecto===proj||r.proyecto==='Compartido',
+  filamentos:()=>true,
+  productos:r=>inM(r.marca,proj),
+  ventas:r=>inM(ventaCalc(r).marca,proj)};
+const TABLES={
+  inversion:{title:'Inversión inicial',cols:[
+    {k:'concepto',l:'Concepto'},{k:'cant',l:'Cant.',t:'number'},{k:'precio',l:'P. unit (S/)',t:'number'},
+    {k:'estado',l:'Estado',t:'select',o:()=>['Comprado','Pendiente'].map(x=>({v:x,l:x}))},
+    {k:'proyecto',l:'Proyecto',t:'select',o:()=>['Compartido','SENTIO','JUNIPERO'].map(x=>({v:x,l:x}))}],
+    calc:[{l:'Total',f:r=>S(r.cant*r.precio)}],
+    nuevo:()=>({id:uid(),concepto:'Nuevo',cant:1,precio:0,estado:'Pendiente',proyecto:proj==='TODOS'?'Compartido':proj})},
+  filamentos:{title:'Filamentos',cols:[
+    {k:'codigo',l:'Código'},{k:'marca',l:'Marca'},{k:'tipo',l:'Tipo'},{k:'color',l:'Color'},
+    {k:'precio',l:'Precio (S/)',t:'number'},{k:'peso',l:'Peso (g)',t:'number'}],
+    calc:[{l:'S/ por gramo',f:r=>(r.precio/r.peso||0).toFixed(3)}],
+    nuevo:()=>({id:uid(),codigo:'NUEVO',marca:'',tipo:'PLA',color:'',precio:45,peso:1000})},
+  productos:{title:'Productos',cols:[
+    {k:'nombre',l:'Producto'},{k:'marca',l:'Proyecto',t:'select',o:()=>MARCAS.map(x=>({v:x,l:x}))},
+    {k:'fil',l:'Filamento',t:'select',o:optsFil},{k:'peso',l:'Peso (g)',t:'number'},
+    {k:'minImp',l:'Impresión (min)',t:'number'},{k:'minMano',l:'Mano obra (min)',t:'number'},
+    {k:'mult',l:'Multiplicador',t:'number'},{k:'precio',l:'Precio venta (0=auto)',t:'number'},
+    {k:'fuente',l:'Fuente'},{k:'licencia',l:'Licencia',t:'select',o:()=>['CC0','CC BY','CC BY-SA','CC BY-ND','Propio'].map(x=>({v:x,l:x}))}],
+    calc:[{l:'Filam.',f:r=>S(costo(r).fil)},{l:'Elec.',f:r=>S(costo(r).ele)},{l:'Desgaste',f:r=>S(costo(r).des)},
+      {l:'Mano obra',f:r=>S(costo(r).man)},{l:'Costo total (+fallas)',f:r=>S(costo(r).total)},
+      {l:'Precio final',f:r=>S(costo(r).precio)},{l:'Ganancia/u',f:r=>S(costo(r).gan)},
+      {l:'Margen',f:r=>P(costo(r).margen)},{l:'Ganancia/hora',f:r=>S(costo(r).ganH)}],
+    nuevo:()=>({id:uid(),nombre:'Nuevo producto',marca:proj==='TODOS'?'SENTIO':proj,fil:st.filamentos[0]?.id||'',peso:10,minImp:30,minMano:10,mult:proj==='JUNIPERO'?st.params.multJunipero:st.params.multSentio,precio:0,fuente:'',licencia:'CC0'})},
+  ventas:{title:'Ventas',cols:[
+    {k:'fecha',l:'Fecha',t:'date'},{k:'prod',l:'Producto',t:'select',o:optsProd},{k:'cant',l:'Cant.',t:'number'},
+    {k:'precio',l:'Precio unit (S/)',t:'number'},{k:'canal',l:'Canal',t:'select',o:()=>CANALES.map(x=>({v:x,l:x}))},
+    {k:'cliente',l:'Cliente / nota'}],
+    calc:[{l:'Proyecto',f:r=>`<span class="tag ${ventaCalc(r).marca}">${ventaCalc(r).marca}</span>`},{l:'Ingreso',f:r=>S(ventaCalc(r).ing)},
+      {l:'Ganancia',f:r=>{const g=ventaCalc(r).gan;return `<span class="${g>=0?'pos':'neg'}">${S(g)}</span>`}}],
+    nuevo:()=>{const p=st.productos.find(p=>inM(p.marca,proj));return {id:uid(),fecha:today(),prod:p?.id||'',cant:1,precio:p?costo(p).precio:0,canal:'WhatsApp',cliente:''}}}
+};
+
+function tableHTML(name){
+  const T=TABLES[name],rows=st[name];
+  let h=`<div class="card wrap"><table><tr>${T.cols.map(c=>`<th>${c.l}</th>`).join('')}${T.calc.map(c=>`<th>${c.l}</th>`).join('')}<th></th></tr>`;
+  rows.forEach((r,i)=>{
+    if(!matchRow[name](r))return;
+    h+='<tr>'+T.cols.map(c=>{
+      if(c.t==='select'){return `<td><select onchange="setV('${name}',${i},'${c.k}',this.value,'select')">${c.o().map(o=>`<option value="${o.v}" ${o.v==r[c.k]?'selected':''}>${o.l}</option>`).join('')}</select></td>`}
+      return `<td><input type="${c.t||'text'}" ${c.t==='number'?'step="any"':''} value="${String(r[c.k]??'').replace(/"/g,'&quot;')}" onchange="setV('${name}',${i},'${c.k}',this.value,'${c.t||''}')"></td>`;
+    }).join('')+T.calc.map(c=>`<td class="ro">${c.f(r)}</td>`).join('')+`<td><button class="btn d" onclick="delRow('${name}',${i})">✕</button></td></tr>`;
+  });
+  h+=`</table></div><div style="margin-top:10px"><button class="btn p" onclick="addRow('${name}')">+ Agregar</button></div>`;
+  return h;
+}
+function setV(n,i,k,v,t){
+  st[n][i][k]=t==='number'?(+v||0):v;
+  if(n==='ventas'&&k==='prod'){const p=prod(v);if(p)st[n][i].precio=costo(p).precio}
+  save();render();
+}
+function addRow(n){st[n].unshift(TABLES[n].nuevo());save();render()}
+function delRow(n,i){if(confirm('¿Eliminar fila?')){st[n].splice(i,1);save();render()}}
+
+// ---------- Estadísticas ----------
+function stats(p=proj){
+  const inv=inversionDe(p);
+  const vs=st.ventas.map(v=>({...v,...ventaCalc(v)})).filter(v=>inM(v.marca,p));
+  const ing=vs.reduce((a,v)=>a+v.ing,0), gan=vs.reduce((a,v)=>a+v.gan,0);
+  const ym=today().slice(0,7);
+  const mesIng=vs.filter(v=>ymKey(v.fecha)===ym).reduce((a,v)=>a+v.ing,0);
+  const sorted=st.productos.filter(x=>inM(x.marca,p)).map(x=>({p:x,c:costo(x)})).sort((a,b)=>b.c.ganH-a.c.ganH);
+  const top=sorted[0],q=st.params;
+  const simGan=top?top.c.gan*q.simUnid:0, simH=top?top.c.h*q.simUnid:0;
+  return {inv,vs,ing,gan,mesIng,sorted,top,simGan,simH,meta:q['meta'+p],
+    rec:inv?gan/inv*100:0, uso:q.horasDisp?simH/q.horasDisp*100:0,
+    meses:simGan>0?inv/simGan:null};
+}
+
+// ---------- Vistas ----------
+const TABS=[['panel','📊 Panel'],['ventas','🛒 Ventas'],['productos','📦 Productos'],['filamentos','🧵 Filamentos'],['inversion','💰 Inversión'],['params','⚙️ Parámetros'],['analisis','📈 Análisis']];
+let tab='panel',charts=[];
+const kpi=(l,v,extra='')=>`<div class="card kpi"><small>${l}</small><b>${v}</b>${extra}</div>`;
+const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"></i></div>`;
+const setProj=p=>{proj=p;render()};
+
+function render(){
+  charts.forEach(c=>c.destroy());charts=[];
+  document.body.dataset.p=proj;
+  document.getElementById('projects').innerHTML=['TODOS',...MARCAS].map(p=>`<button data-v="${p}" class="${p===proj?'on':''}" onclick="setProj('${p}')">${PROY_LBL[p]}</button>`).join('');
+  document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+  const m=document.getElementById('main'),s=stats(),q=st.params;
+  const ptxt=proj==='TODOS'?'Todos los proyectos':proj;
+  if(tab==='panel'){
+    m.innerHTML=`<h2>Indicadores · ${ptxt}</h2><div class="grid k">
+      ${kpi('Inversión recuperada',P(s.rec),bar(s.rec))}
+      ${kpi('Meta mensual',S(s.meta),'<small>Vendido este mes: '+S(s.mesIng)+'</small>'+bar(s.meta?s.mesIng/s.meta*100:0))}
+      ${kpi(proj==='TODOS'?'Inversión total':'Inversión asignada',S(s.inv),proj==='TODOS'?'':'<small>Propia + 50% de lo compartido</small>')}
+      ${kpi('Ingresos totales',S(s.ing))}
+      ${kpi('Ganancia real',S(s.gan),`<small>Falta recuperar: ${S(Math.max(0,s.inv-s.gan))}</small>`)}
+      ${kpi('Uso de impresora (sim.)',P(s.uso),bar(s.uso))}
+      ${kpi('Recuperación estimada',s.meses?s.meses.toFixed(1)+' meses':'—',`<small>Simulando ${q.simUnid} u/mes de ${s.top?s.top.p.nombre:'—'}</small>`)}
+      ${kpi('Top potencial',s.top?S(s.top.c.ganH)+'/h':'—',`<small>${s.top?s.top.p.nombre+' ('+s.top.p.marca+')':'Sin productos'}</small>`)}
+    </div>
+    <h2>Gráficos</h2>
+    <div class="grid c2">
+      <div class="card"><b>Ventas por mes</b><canvas id="g1"></canvas></div>
+      <div class="card"><b>${proj==='TODOS'?'SENTIO vs JUNIPERO (ingresos)':'Ingresos por producto'}</b><canvas id="g2"></canvas></div>
+      <div class="card"><b>Ventas por canal</b><canvas id="g3"></canvas></div>
+      <div class="card"><b>Ganancia potencial por hora</b><canvas id="g4"></canvas></div>
+      <div class="card"><b>Recuperación de inversión (acumulado)</b><canvas id="g5"></canvas></div>
+      <div class="card"><b>Estructura de costos por producto</b><canvas id="g6"></canvas></div>
+    </div>${s.vs.length?'':'<p class="note">Aún no hay ventas: registra la primera en “Ventas” y los gráficos se llenan 🎉</p>'}`;
+    drawPanel(s);
+  }
+  else if(tab==='params'){
+    const defs=[['tarifa','Tarifa eléctrica (S/ kWh)'],['kwh','Consumo impresora (kWh/h)'],['costoImpresora','Costo impresora (S/)'],['vida','Vida útil (horas)'],
+      ['fallas','Tasa de fallas (%)'],['mano','Mano de obra (S/ hora)'],['horasMes','Capacidad mensual (h)'],['horasDisp','Horas disponibles (simulación)'],
+      ['metaTODOS','Meta mensual TOTAL (S/)'],['metaSENTIO','Meta mensual SENTIO (S/)'],['metaJUNIPERO','Meta mensual JUNIPERO (S/)'],['simUnid','Unidades/mes simuladas (producto top)'],
+      ['multSentio','Multiplicador SENTIO principal'],['multSentio2','Multiplicador SENTIO secundario'],
+      ['multJunipero','Multiplicador JUNIPERO'],['envioLocal','Envío local Arequipa (S/)'],['envioNac','Envío nacional Shalom (S/)'],['whatsapp','WhatsApp']];
+    const info=MARCAS.map(b=>`<div class="card"><span class="tag ${b}">${b}</span><div class="pgrid" style="margin-top:10px">${['email','instagram','tiktok','linktree'].map(k=>`<div><label>${k}</label><input value="${st.marcasInfo[b][k]}" onchange="st.marcasInfo['${b}']['${k}']=this.value;save()"></div>`).join('')}</div></div>`).join('');
+    m.innerHTML=`<h2>Parámetros operativos (compartidos)</h2><div class="card"><div class="pgrid">${defs.map(([k,l])=>`<div><label>${l}</label><input ${k==='whatsapp'?'':'type="number" step="any"'} value="${q[k]}" onchange="st.params['${k}']=${k==='whatsapp'?'this.value':'(+this.value||0)'};save();render()"></div>`).join('')}</div>
+    <p class="note">Desgaste por hora = costo impresora / vida útil = <b>${S(q.costoImpresora/q.vida)}</b>. Los costos de cada producto se recalculan solos.</p></div>
+    <h2>Identidad de cada proyecto</h2><div class="grid c2">${info}</div>`;
+  }
+  else if(tab==='analisis'){
+    const rows=s.sorted.map(({p,c})=>`<tr><td>${p.nombre}</td><td><span class="tag ${p.marca}">${p.marca}</span></td><td>${S(c.total)}</td><td>${S(c.precio)}</td><td>${S(c.gan)}</td><td>${P(c.margen)}</td><td>${S(c.ganH)}</td><td>${(q.horasMes/c.h).toFixed(0)}</td><td>${S(c.gan*(q.horasMes/c.h))}</td></tr>`).join('');
+    const byP={};s.vs.forEach(v=>{const n=prod(v.prod)?.nombre||'?';byP[n]=byP[n]||{u:0,i:0,g:0};byP[n].u+=v.cant;byP[n].i+=v.ing;byP[n].g+=v.gan});
+    const rv=Object.entries(byP).sort((a,b)=>b[1].g-a[1].g).map(([n,x])=>`<tr><td>${n}</td><td>${x.u}</td><td>${S(x.i)}</td><td>${S(x.g)}</td></tr>`).join('');
+    const cmp=MARCAS.map(b=>{const t=stats(b);return `<tr><td><span class="tag ${b}">${b}</span></td><td>${S(t.inv)}</td><td>${S(t.ing)}</td><td>${S(t.gan)}</td><td>${P(t.rec)}</td><td>${S(t.simGan)}</td><td>${t.meses?t.meses.toFixed(1)+' m':'—'}</td></tr>`}).join('');
+    m.innerHTML=`<h2>Comparativa de proyectos</h2><div class="card wrap"><table><tr><th>Proyecto</th><th>Inversión asignada</th><th>Ingresos</th><th>Ganancia</th><th>% recuperado</th><th>Ganancia sim./mes</th><th>Recuperación</th></tr>${cmp}</table></div>
+    <h2>Ranking de rentabilidad · ${ptxt}</h2><div class="card wrap"><table><tr><th>Producto</th><th>Proyecto</th><th>Costo</th><th>Precio</th><th>Ganancia/u</th><th>Margen</th><th>Ganancia/h</th><th>Unid. máx/mes</th><th>Ganancia máx/mes</th></tr>${rows||'<tr><td colspan=9>Sin productos</td></tr>'}</table></div>
+    <h2>Ventas reales por producto</h2><div class="card wrap"><table><tr><th>Producto</th><th>Unidades</th><th>Ingresos</th><th>Ganancia</th></tr>${rv||'<tr><td colspan=4>Sin ventas</td></tr>'}</table></div>
+    <h2>Simulación</h2><div class="card"><p>Con <b>${q.simUnid}</b> unidades/mes de <b>${s.top?s.top.p.nombre:'—'}</b>: ganancia mensual <b>${S(s.simGan)}</b>, horas de impresora <b>${s.simH.toFixed(2)}</b> (${P(s.uso)} de uso), recuperación en <b>${s.meses?s.meses.toFixed(1)+' meses':'—'}</b>.</p>
+    <p class="note">La ganancia es excedente sobre tu sueldo (la mano de obra ya está en el costo).</p></div>`;
+  }
+  else {
+    const extra=n=>n==='inversion'?`<div class="grid k" style="margin-bottom:12px">${kpi(proj==='TODOS'?'Total inversión':'Asignada a '+proj,S(s.inv),proj==='TODOS'?'':'<small>Propia + 50% de lo compartido</small>')}</div>`:'';
+    m.innerHTML=`<h2>${TABLES[tab].title} · ${ptxt}</h2>${extra(tab)}${tableHTML(tab)}`+(tab==='productos'?'<p class="note">Costo total = (filamento + electricidad + desgaste + mano de obra) × (1 + tasa de fallas). Si “Precio venta” es 0, se usa costo × multiplicador redondeado hacia arriba.</p>':'');
+  }
+}
+
+function mk(id,cfg){const el=document.getElementById(id);if(el)charts.push(new Chart(el,cfg))}
+const COLS={TODOS:['#f97316','#7c3aed','#059669','#ec4899','#facc15','#06b6d4'],
+  SENTIO:['#7c3aed','#22d3ee','#f472b6','#facc15','#6366f1','#10b981'],
+  JUNIPERO:['#059669','#f472b6','#facc15','#06b6d4','#7c3aed','#f97316']};
+function drawPanel(s){
+  const COL=COLS[proj];
+  Chart.defaults.color='#1e1b4b';Chart.defaults.borderColor='#e5e1f5';
+  Chart.defaults.font.family="'Fredoka',sans-serif";Chart.defaults.font.weight=500;
+  const bo={borderColor:'#1e1b4b',borderWidth:2,borderRadius:8};
+  const meses={};s.vs.forEach(v=>{const k=ymKey(v.fecha);meses[k]=meses[k]||{i:0,g:0};meses[k].i+=v.ing;meses[k].g+=v.gan});
+  const mk_=Object.keys(meses).sort();
+  mk('g1',{type:'bar',data:{labels:mk_,datasets:[{label:'Ingresos',data:mk_.map(k=>meses[k].i),backgroundColor:COL[0],...bo},{label:'Ganancia',data:mk_.map(k=>meses[k].g),backgroundColor:COL[2],...bo}]}});
+  const g={};
+  s.vs.forEach(v=>{const k=proj==='TODOS'?v.marca:(prod(v.prod)?.nombre||'?');g[k]=(g[k]||0)+v.ing});
+  if(proj==='TODOS'){MARCAS.forEach(b=>g[b]=g[b]||0)}
+  const gcol=proj==='TODOS'?['#7c3aed','#059669']:COL;
+  mk('g2',{type:'doughnut',data:{labels:Object.keys(g),datasets:[{data:Object.values(g),backgroundColor:gcol,borderColor:'#1e1b4b',borderWidth:3}]}});
+  const can={};CANALES.forEach(c=>can[c]=0);s.vs.forEach(v=>can[v.canal]=(can[v.canal]||0)+v.cant);
+  mk('g3',{type:'bar',data:{labels:Object.keys(can),datasets:[{label:'Unidades',data:Object.values(can),backgroundColor:COL[1],...bo}]}});
+  mk('g4',{type:'bar',data:{labels:s.sorted.map(x=>x.p.nombre),datasets:[{label:'S/ por hora',data:s.sorted.map(x=>+x.c.ganH.toFixed(2)),backgroundColor:COL[3],...bo}]},options:{indexAxis:'y'}});
+  const ord=[...s.vs].sort((a,b)=>a.fecha.localeCompare(b.fecha));let acc=0;
+  mk('g5',{type:'line',data:{labels:ord.length?ord.map(v=>v.fecha):['Inicio'],datasets:[
+    {label:'Ganancia acumulada',data:ord.length?ord.map(v=>+(acc+=v.gan).toFixed(2)):[0],borderColor:COL[2],backgroundColor:COL[2],borderWidth:4,tension:.3,pointRadius:5},
+    {label:'Inversión',data:ord.length?ord.map(()=>s.inv):[s.inv],borderColor:'#e11d48',borderWidth:3,borderDash:[8,5],pointRadius:0}]}});
+  mk('g6',{type:'bar',data:{labels:s.sorted.map(x=>x.p.nombre),datasets:[['Filamento','fil'],['Electricidad','ele'],['Desgaste','des'],['Mano de obra','man']].map(([l,k],i)=>({label:l,data:s.sorted.map(x=>+x.c[k].toFixed(2)),backgroundColor:COL[i],...bo}))},options:{scales:{x:{stacked:true},y:{stacked:true}}}});
+}
+
+// ---------- Exportar / Importar ----------
+function exportXLSX(){
+  const q=st.params,wb=XLSX.utils.book_new();
+  const add=(n,d)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),n);
+  add('RESUMEN',['TODOS',...MARCAS].map(b=>{const s=stats(b);return {Proyecto:b,Inversion:+s.inv.toFixed(2),Ingresos:+s.ing.toFixed(2),Ganancia_real:+s.gan.toFixed(2),
+    Falta_recuperar:+Math.max(0,s.inv-s.gan).toFixed(2),'% Recuperado':+s.rec.toFixed(2),Ganancia_mensual_sim:+s.simGan.toFixed(2),Horas_sim:+s.simH.toFixed(2),Meses_recuperar:s.meses?+s.meses.toFixed(2):''}}));
+  add('INVERSION',st.inversion.map(i=>({Concepto:i.concepto,Cantidad:i.cant,'Precio unit':i.precio,Total:i.cant*i.precio,Estado:i.estado,Proyecto:i.proyecto})));
+  add('PARAMETROS',Object.entries(q).map(([k,v])=>({Parametro:k,Valor:v})));
+  add('FILAMENTOS',st.filamentos.map(f=>({Codigo:f.codigo,Marca:f.marca,Tipo:f.tipo,Color:f.color,Precio:f.precio,'Peso (g)':f.peso,'S/ gramo':+(f.precio/f.peso).toFixed(4)})));
+  MARCAS.forEach(b=>{
+    add('PRODUCTOS_'+b,st.productos.filter(p=>p.marca===b).map(p=>{const c=costo(p);return {Producto:p.nombre,Filamento:st.filamentos.find(f=>f.id===p.fil)?.codigo,'Peso g':p.peso,'Imp min':p.minImp,'Mano min':p.minMano,
+      Filamento_S:+c.fil.toFixed(2),Electricidad:+c.ele.toFixed(2),Desgaste:+c.des.toFixed(2),ManoObra:+c.man.toFixed(2),CostoTotal:+c.total.toFixed(2),Precio:c.precio,
+      GananciaUnit:+c.gan.toFixed(2),'Margen %':+c.margen.toFixed(2),'Ganancia/h':+c.ganH.toFixed(2),Fuente:p.fuente,Licencia:p.licencia}}));
+    add('VENTAS_'+b,stats(b).vs.map(v=>({Fecha:v.fecha,Producto:prod(v.prod)?.nombre,Cantidad:v.cant,'Precio unit':v.precio,Canal:v.canal,Cliente:v.cliente,Ingreso:v.ing,Ganancia:+v.gan.toFixed(2)})));
+  });
+  XLSX.writeFile(wb,'SENTIO-JUNIPERO.xlsx');
+}
+function exportJSON(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json'}));
+  a.download='sentio-junipero-respaldo.json';a.click();
+}
+function importJSON(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,d);save();render()}catch{alert('Archivo inválido')}};
+  r.readAsText(f);
+}
+function resetAll(){if(confirm('Se borrarán todos tus datos y volverán los del Excel original. ¿Continuar?')){Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,defaults());save();render()}}
+
+render();
+</script>
+</body>
+</html>
